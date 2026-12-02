@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MockPaper: lecture notes into a practice exam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&family=Noto+Sans+Sinhala:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3F6FC;
+  --line:rgba(63,105,190,.16);
+  --ink:#101C3A;
+  --muted:#5A6684;
+  --hi:#FFD83D;
+  --hi-soft:#FFF3B0;
+  --margin:#E5484D;
+  --ok:#14805A;
+  --ok-bg:#DDF4EA;
+  --bad:#C7343A;
+  --bad-bg:#FDE4E4;
+  --head:'Bricolage Grotesque','Noto Sans Sinhala',system-ui,sans-serif;
+  --body:'Figtree','Noto Sans Sinhala',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);font:400 17px/1.6 var(--body);
+  background-color:var(--paper);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--line) 31px,var(--line) 32px);
+  min-height:100vh;
+}
+.page{
+  max-width:860px;margin:0 auto;padding:40px 24px 96px 64px;
+  border-left:2px solid rgba(229,72,77,.45);min-height:100vh;position:relative;
+}
+@media (max-width:640px){.page{padding:28px 16px 80px 28px;margin-left:14px}}
+h1,h2,h3{font-family:var(--head);margin:0;letter-spacing:-.02em;line-height:1.05}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.hidden{display:none!important}
+
+.brand{font:800 22px var(--head);letter-spacing:-.03em;display:flex;align-items:center;gap:10px;margin-bottom:56px}
+.brand i{display:inline-block;width:34px;height:14px;background:var(--hi);transform:rotate(-4deg);border-radius:2px}
+
+/* ---------- upload screen ---------- */
+.hero h1{font-size:clamp(40px,7vw,68px);font-weight:800;max-width:11em}
+.hero h1 mark{background:linear-gradient(transparent 55%,var(--hi) 55%,var(--hi) 92%,transparent 92%);color:inherit;padding:0 .08em}
+.hero p{max-width:34em;color:var(--muted);margin:20px 0 36px;font-size:19px}
+
+.drop{
+  display:block;border:2.5px dashed var(--ink);border-radius:18px;padding:40px 24px;text-align:center;
+  background:rgba(255,255,255,.7);cursor:pointer;transition:background .15s,transform .15s;
+}
+.drop:hover,.drop.over{background:var(--hi-soft);transform:rotate(-.4deg)}
+.drop strong{font:800 26px var(--head);display:block}
+.drop span{color:var(--muted);font-size:15px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+
+.files{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.files li{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:8px 8px 8px 12px}
+.files .ext{font:600 13px var(--body);background:var(--ink);color:#fff;border-radius:6px;padding:1px 8px;min-width:48px;text-align:center}
+.files .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files .sz{color:var(--muted);font-size:14px}
+.files button{border:0;background:transparent;font-size:22px;line-height:1;padding:4px 10px;border-radius:6px}
+.files button:hover{background:var(--bad-bg);color:var(--bad)}
+
+.opts-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px;margin:36px 0 32px}
+.field label,.field .lbl{display:block;font-weight:600;margin-bottom:8px}
+.field output{font:800 22px var(--head)}
+input[type=range]{width:100%;accent-color:var(--ink)}
+.seg{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff}
+.seg label{flex:1;margin:0;text-align:center;cursor:pointer;font-weight:500}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;padding:8px 6px}
+.seg input:checked + span{background:var(--ink);color:#fff}
+.seg input:focus-visible + span{outline:3px solid var(--hi);outline-offset:-3px}
+select{width:100%;font:inherit;padding:10px;border:2px solid var(--ink);border-radius:10px;background:#fff}
+
+.go{
+  border:2.5px solid var(--ink);background:var(--hi);font:800 22px var(--head);padding:14px 30px;border-radius:14px;
+  box-shadow:5px 5px 0 var(--ink);transition:transform .1s,box-shadow .1s;
+}
+.go:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.go:active:not(:disabled){transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.go:disabled{background:#E3E8F3;color:#8993AE;border-color:#8993AE;box-shadow:5px 5px 0 #8993AE;cursor:not-allowed}
+.err{background:var(--bad-bg);border:2px solid var(--bad);color:#7A1D21;border-radius:10px;padding:12px 16px;margin-top:20px}
+
+/* ---------- loading ---------- */
+.loading{padding-top:60px}
+.loading h2{font-size:clamp(30px,5vw,44px);font-weight:800;min-height:1.2em}
+.scribble{margin-top:28px;display:grid;gap:14px;max-width:420px}
+.scribble i{display:block;height:12px;border-radius:6px;background:var(--hi);transform-origin:left;animation:write 2.4s ease-in-out infinite}
+.scribble i:nth-child(2){animation-delay:.4s;width:80%}
+.scribble i:nth-child(3){animation-delay:.8s;width:60%}
+@keyframes write{0%{transform:scaleX(0)}55%,80%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+
+/* ---------- paper screen ---------- */
+.bar{
+  position:sticky;top:0;z-index:5;background:var(--paper);margin:0 -24px 0 -64px;padding:12px 24px 12px 64px;
+  border-bottom:2px solid var(--ink);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;
+}
+@media (max-width:640px){.bar{margin:0 -16px 0 -28px;padding:10px 16px 10px 28px}}
+.score{display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
+.score b{font:800 26px var(--head)}
+.score small{color:var(--muted);font-size:14px;margin-left:4px}
+.meter{flex-basis:100%;height:8px;background:#DCE3F2;border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--hi);border-right:2px solid var(--ink);transition:width .4s}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:2px solid var(--ink);background:#fff;border-radius:9px;padding:6px 14px;font-weight:600;font-size:15px}
+.btn:hover{background:var(--hi-soft)}
+.btn.solid{background:var(--ink);color:#fff}
+.btn.solid:hover{background:#26396B}
+
+.paper-head{padding:36px 0 8px}
+.paper-head h2{font-size:clamp(30px,5vw,46px);font-weight:800}
+.paper-head p{color:var(--muted);margin:10px 0 0}
+.note{background:var(--hi-soft);border-left:5px solid var(--hi);padding:8px 14px;margin-top:14px;border-radius:0 8px 8px 0;font-size:15px}
+
+.q{padding:30px 0 6px;position:relative}
+.q .n{position:absolute;left:-52px;top:30px;width:34px;text-align:right;font:800 20px var(--head);color:var(--margin)}
+@media (max-width:640px){.q .n{position:static;display:block;text-align:left;width:auto;margin-bottom:2px;font-size:16px}}
+.q .topic{display:inline-block;font-size:14px;font-weight:600;background:#fff;border:1.5px solid var(--ink);border-radius:20px;padding:0 10px;margin-bottom:6px}
+.q .tx{font:600 20px/1.45 var(--head);letter-spacing:-.01em;margin:0 0 14px}
+
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.opt{
+  width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:2px solid var(--ink);
+  border-radius:12px;padding:10px 14px;transition:background .12s,transform .12s;
+}
+.opt:hover:not(:disabled){background:var(--hi-soft);transform:translateX(4px)}
+.opt .ltr{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-weight:600;font-size:14px;margin-top:1px}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:#0B5238}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:#7A1D21}
+.opt.dim{opacity:.5}
+.opt.right .ltr{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong .ltr{background:var(--bad);color:#fff;border-color:var(--bad)}
+
+.why{margin:12px 0 0;padding-left:14px;border-left:4px solid var(--hi);color:#2B3758;font-size:16px}
+.key{display:none}
+
+/* highlighter cover for short answers */
+.cover{position:relative;border:2px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden}
+.cover .ans{padding:14px 16px 16px}
+.cover .ans .a{font-weight:600}
+.cover .ans .why{margin-top:8px}
+.cover .wipe{
+  position:absolute;inset:0;width:100%;border:0;background:var(--hi);font:800 19px var(--head);
+  clip-path:inset(0 0 0 0);transition:clip-path .55s cubic-bezier(.7,0,.2,1);
+  background-image:repeating-linear-gradient(100deg,rgba(0,0,0,0) 0 14px,rgba(0,0,0,.035) 14px 16px);
+}
+.cover .wipe:hover{background-color:#FFE266}
+.cover.open .wipe{clip-path:inset(0 0 0 100%);pointer-events:none}
+.grade{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.grade span{color:var(--muted);font-size:15px}
+.grade .btn.yes:hover{background:var(--ok-bg)}
+.grade .btn.no:hover{background:var(--bad-bg)}
+.verdict{margin-top:10px;font-weight:600}
+.verdict.yes{color:var(--ok)}.verdict.no{color:var(--bad)}
+
+/* final summary */
+.summary{margin-top:48px;border:2.5px solid var(--ink);border-radius:18px;padding:28px;background:#fff;box-shadow:6px 6px 0 var(--ink)}
+.summary .big{font:800 clamp(48px,9vw,84px)/1 var(--head);letter-spacing:-.04em}
+.summary .big mark{background:var(--hi);padding:0 .1em;color:inherit}
+.summary p{margin:12px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.chips span{background:var(--bad-bg);border:1.5px solid var(--bad);color:#7A1D21;border-radius:20px;padding:0 12px;font-size:15px;font-weight:500}
+
+/* ---------- print ---------- */
+@media print{
+  body{background:#fff;font-size:12pt}
+  .page{border:0;padding:0;max-width:none}
+  .brand,.bar,.tools,.grade,.summary,.verdict{display:none!important}
+  .q{break-inside:avoid;padding-top:16px}
+  .q .n{left:-30px;top:16px}
+  .opt{border-color:#000}
+  .opt:hover{transform:none}
+  body:not(.print-answers) .why,body:not(.print-answers) .cover .ans{display:none}
+  body:not(.print-answers) .cover{height:60px}
+  body:not(.print-answers) .wipe{display:none}
+  body.print-answers .wipe{display:none}
+  body.print-answers .key{display:block;font-weight:600;margin-top:6px}
+  .opt.right,.opt.wrong,.opt.dim{background:#fff;color:#000;border-color:#000;opacity:1}
+  .opt.right .ltr,.opt.wrong .ltr{background:#fff;color:#000;border-color:#000}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="brand"><i></i>MockPaper</div>
+
+  <!-- 1. upload -->
+  <section id="s-upload">
+    <div class="hero">
+      <h1>Drop your lecture notes. Get a <mark>practice paper.</mark></h1>
+      <p>Upload slides, handouts or a whole folder of materials. You get 20 to 25 exam-style questions with answers, and a score at the end so you know what to revise.</p>
+    </div>
+
+    <label class="drop" id="drop">
+      <input type="file" id="file" multiple accept=".pdf,.docx,.pptx,.zip,.txt,.md">
+      <strong>Drop files here or tap to choose</strong>
+      <span>PDF, Word (.docx), PowerPoint (.pptx), ZIP, TXT. Up to 10 files, 50 MB each.</span>
+    </label>
+    <ul class="files" id="files"></ul>
+
+    <div class="opts-row">
+      <div class="field">
+        <label for="count">Number of questions: <output id="countOut">22</output></label>
+        <input type="range" id="count" min="20" max="25" value="22">
+      </div>
+      <div class="field">
+        <span class="lbl" id="diffLbl">Difficulty</span>
+        <div class="seg" role="radiogroup" aria-labelledby="diffLbl">
+          <label><input type="radio" name="diff" value="easy"><span>Easy</span></label>
+          <label><input type="radio" name="diff" value="mixed" checked><span>Mixed</span></label>
+          <label><input type="radio" name="diff" value="hard"><span>Hard</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="lang">Questions in</label>
+        <select id="lang">
+          <option value="auto">Same language as my notes</option>
+          <option value="en">English</option>
+          <option value="si">සිංහල (Sinhala)</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="go" id="go" disabled>Make my paper</button>
+    <div class="err hidden" id="err" role="alert"></div>
+  </section>
+
+  <!-- 2. loading -->
+  <section id="s-load" class="loading hidden" aria-live="polite">
+    <h2 id="loadMsg">Reading your files</h2>
+    <div class="scribble"><i></i><i></i><i></i></div>
+    <p style="color:var(--muted);margin-top:28px">This usually takes 20 to 60 seconds.</p>
+  </section>
+
+  <!-- 3. paper -->
+  <section id="s-paper" class="hidden">
+    <div class="bar">
+      <div class="score" aria-live="polite">
+        <span><b id="sDone">0</b><small>of <span id="sTotal">0</span> answered</small></span>
+        <span><b id="sRight">0</b><small>correct</small></span>
+      </div>
+      <div class="tools">
+        <button class="btn" id="pq">Print questions</button>
+        <button class="btn" id="pa">Print with answers</button>
+        <button class="btn solid" id="again">New notes</button>
+      </div>
+      <div class="meter"><i id="meter"></i></div>
+    </div>
+    <div class="paper-head">
+      <h2 id="pTitle"></h2>
+      <p id="pSub"></p>
+      <div class="note hidden" id="pNote"></div>
+    </div>
+    <div id="qs"></div>
+    <div id="sum"></div>
+  </section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OK_EXT = ['pdf','docx','pptx','zip','txt','md'];
+
+let files = [], paper = null, state = [];
+
+/* ---------- upload ---------- */
+const drop = $('#drop'), input = $('#file');
+function addFiles(list){
+  for (const f of list){
+    const ext = f.name.split('.').pop().toLowerCase();
+    if (!OK_EXT.includes(ext)) { showErr(`"${f.name}" is not supported. Use PDF, DOCX, PPTX, ZIP or TXT.`); continue; }
+    if (files.length >= 10) { showErr('You can add up to 10 files.'); break; }
+    if (!files.some((x) => x.name === f.name && x.size === f.size)) files.push(f);
+  }
+  renderFiles();
+}
+function renderFiles(){
+  $('#files').innerHTML = files.map((f,i) => `
+    <li><span class="ext">${esc(f.name.split('.').pop().toLowerCase())}</span>
+    <span class="nm">${esc(f.name)}</span><span class="sz">${(f.size/1048576).toFixed(1)} MB</span>
+    <button data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button></li>`).join('');
+  $('#go').disabled = files.length === 0;
+}
+$('#files').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  files.splice(+b.dataset.rm, 1); renderFiles();
+});
+input.addEventListener('change', () => { hideErr(); addFiles(input.files); input.value = ''; });
+['dragenter','dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => { hideErr(); addFiles(e.dataTransfer.files); });
+$('#count').addEventListener('input', (e) => $('#countOut').textContent = e.target.value);
+
+const showErr = (m) => { const el = $('#err'); el.textContent = m; el.classList.remove('hidden'); };
+const hideErr = () => $('#err').classList.add('hidden');
+function show(id){ for (const s of ['upload','load','paper']) $('#s-'+s).classList.toggle('hidden', s !== id); window.scrollTo(0,0); }
+
+/* ---------- generate ---------- */
+let msgTimer;
+function startMessages(){
+  const msgs = ['Reading your files','Finding the key ideas','Writing the questions','Checking every answer'];
+  let i = 0; $('#loadMsg').textContent = msgs[0];
+  msgTimer = setInterval(() => { i = Math.min(i + 1, msgs.length - 1); $('#loadMsg').textContent = msgs[i]; }, 6000);
+}
+
+$('#go').addEventListener('click', async () => {
+  hideErr(); show('load'); startMessages();
+  const fd = new FormData();
+  files.forEach((f) => fd.append('files', f));
+  fd.append('count', $('#count').value);
+  fd.append('difficulty', document.querySelector('input[name=diff]:checked').value);
+  fd.append('language', $('#lang').value);
+  try{
+    const r = await fetch('/api/generate', { method:'POST', body: fd });
+    const data = await r.json().catch(() => ({ error: 'The server sent a reply I could not read.' }));
+    if (!r.ok) throw new Error(data.error || 'Something went wrong.');
+    paper = data; startPaper();
+  }catch(e){
+    show('upload'); showErr(e.message || 'Could not reach the server. Is it running?');
+  }finally{ clearInterval(msgTimer); }
+});
+
+/* ---------- paper ---------- */
+function startPaper(){
+  state = paper.questions.map(() => ({ chosen:null, revealed:false, grade:null }));
+  $('#pTitle').textContent = paper.title;
+  $('#pSub').textContent = `${paper.questions.length} questions from ${paper.meta.fileCount} file${paper.meta.fileCount===1?'':'s'}. Pick an answer, or uncover it and mark yourself.`;
+  const notes = [];
+  if (paper.meta.truncated) notes.push('Your notes were long, so each file was trimmed to fit. Questions come from the first part of every file.');
+  if (paper.meta.skipped.length) notes.push('Skipped: ' + paper.meta.skipped.join(', '));
+  $('#pNote').innerHTML = esc(notes.join(' '));
+  $('#pNote').classList.toggle('hidden', !notes.length);
+  $('#qs').innerHTML = paper.questions.map(cardHTML).join('');
+  $('#sum').innerHTML = '';
+  updateScore(); show('paper');
+}
+
+function cardHTML(q, i){
+  const s = state[i];
+  let body = '';
+  if (q.type === 'mcq'){
+    const L = 'ABCD';
+    body = '<ul class="opts">' + q.options.map((o,k) => {
+      let c = 'opt';
+      if (s.chosen !== null){ c += k === q.correctIndex ? ' right' : k === s.chosen ? ' wrong' : ' dim'; }
+      return `<li><button class="${c}" data-act="pick" data-i="${i}" data-k="${k}" ${s.chosen!==null?'disabled':''}>
+        <span class="ltr">${L[k]}</span><span>${esc(o)}</span></button></li>`;
+    }).join('') + '</ul>';
+    if (s.chosen !== null) body += `<p class="why">${esc(q.explanation)}</p>`;
+    body += `<p class="key">Answer: ${L[q.correctIndex]}. ${esc(q.options[q.correctIndex])}</p>`;
+  } else {
+    body = `<div class="cover ${s.revealed ? 'open' : ''}">
+      <div class="ans"><div class="a">${esc(q.answer)}</div>${q.explanation ? `<p class="why">${esc(q.explanation)}</p>` : ''}</div>
+      <button class="wipe" data-act="reveal" data-i="${i}" ${s.revealed?'tabindex="-1"':''}>Tap to uncover the answer</button></div>`;
+    if (s.revealed && s.grade === null){
+      body += `<div class="grade"><span>Did you get it?</span>
+        <button class="btn yes" data-act="grade" data-i="${i}" data-g="right">Yes, I knew it</button>
+        <button class="btn no" data-act="grade" data-i="${i}" data-g="wrong">Not quite</button></div>`;
+    }
+    if (s.grade) body += `<div class="verdict ${s.grade==='right'?'yes':'no'}">${s.grade==='right'?'Marked as correct':'Marked for revision'}</div>`;
+  }
+  return `<article class="q" id="q-${i}"><span class="n">${i+1}</span>
+    <span class="topic">${esc(q.topic)}</span><p class="tx">${esc(q.question)}</p>${body}</article>`;
+}
+function redraw(i){ $('#q-'+i).outerHTML = cardHTML(paper.questions[i], i); }
+
+$('#qs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const i = +b.dataset.i, s = state[i];
+  if (b.dataset.act === 'pick') s.chosen = +b.dataset.k;
+  if (b.dataset.act === 'reveal'){
+    // let the highlighter wipe play, then show the self-grade buttons
+    s.revealed = true; b.closest('.cover').classList.add('open');
+    setTimeout(() => redraw(i), 650);
+    return;
+  }
+  if (b.dataset.act === 'grade') s.grade = b.dataset.g;
+  redraw(i); updateScore();
+});
+
+function result(){
+  let done = 0, right = 0;
+  paper.questions.forEach((q,i) => {
+    const s = state[i];
+    if (q.type === 'mcq'){ if (s.chosen !== null){ done++; if (s.chosen === q.correctIndex) right++; } }
+    else if (s.grade){ done++; if (s.grade === 'right') right++; }
+  });
+  return { done, right };
+}
+function updateScore(){
+  const total = paper.questions.length, { done, right } = result();
+  $('#sDone').textContent = done; $('#sTotal').textContent = total; $('#sRight').textContent = right;
+  $('#meter').style.width = (done/total*100) + '%';
+  if (done === total) showSummary(right, total);
+}
+function showSummary(right, total){
+  const pct = Math.round(right/total*100);
+  const weak = [...new Set(paper.questions.filter((q,i) => {
+    const s = state[i]; return q.type==='mcq' ? s.chosen !== q.correctIndex : s.grade === 'wrong';
+  }).map((q) => q.topic))];
+  const line = pct >= 80 ? 'Strong. A quick skim of the weak spots and you are ready.'
+             : pct >= 50 ? 'Decent base. Revise the topics below, then try again.'
+             : 'Good start. These topics need another pass before the exam.';
+  $('#sum').innerHTML = `<div class="summary">
+    <div class="big"><mark>${right}</mark> / ${total}</div>
+    <p>${line}</p>
+    ${weak.length ? `<p><b>Revise these topics</b></p><div class="chips">${weak.map((t)=>`<span>${esc(t)}</span>`).join('')}</div>` : '<p><b>No weak topics. Nice work.</b></p>'}
+    <div class="tools"><button class="btn solid" id="retake">Retake this paper</button><button class="btn" id="pa2">Print with answers</button></div>
+  </div>`;
+  $('#retake').onclick = startPaper;
+  $('#pa2').onclick = () => printMode(true);
+  $('#sum').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function printMode(withAnswers){
+  document.body.classList.toggle('print-answers', withAnswers);
+  window.print();
+}
+$('#pq').onclick = () => printMode(false);
+$('#pa').onclick = () => printMode(true);
+$('#again').onclick = () => { files = []; renderFiles(); paper = null; show('upload'); };
+</script>
+</body>
+</html>
